@@ -1,0 +1,16 @@
+venv/
+.env
+__pycache__/
+*.pyc
+
+# Ignore files in the queues but keep the directories (needs .gitkeep later)
+queue/*/
+!queue/*/
+queue/01_raw_transcripts/*
+queue/02_to_be_chunked/*
+queue/03_extracted_insights/*
+queue/04_ready_to_embed/*
+queue/archive/*
+
+# Keep .gitkeep files if we add them
+!queue/*/.gitkeep
