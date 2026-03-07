@@ -18,7 +18,7 @@ def stage_raw_transcripts():
         print_log(f"Error: NoteTaker directory not found at {NOTETAKER_DIR}")
         return
 
-    # 1. First, we just copy everything from NoteTaker into our 01_raw queue
+    # 1. First, we stage transcripts from NoteTaker into our active processing queue
     # (Since NoteTaker might still be appending to today's file, we only take files modified before today)
     today_str = datetime.now().strftime("%Y-%m-%d")
     
@@ -33,15 +33,17 @@ def stage_raw_transcripts():
             print_log(f"Skipping {filename} as it might be currently active.")
             continue
             
-        stage_1_path = os.path.join(QUEUE_STAGE_1, filename)
+        json_filename = filename.replace('.md', '.json')
         stage_2_path = os.path.join(QUEUE_STAGE_2, filename)
+        stage_3_path = os.path.join(r"C:\Users\matth\OneDrive\Documents\coding projects\SecondBrainKMS\queue\03_extracted_insights", json_filename)
+        stage_4_path = os.path.join(r"C:\Users\matth\OneDrive\Documents\coding projects\SecondBrainKMS\queue\04_ready_to_embed", json_filename)
+        archive_path = os.path.join(r"C:\Users\matth\OneDrive\Documents\coding projects\SecondBrainKMS\queue\archive", json_filename)
         
-        # If it's already in the queue or processed, skip it
-        if os.path.exists(stage_1_path) or os.path.exists(stage_2_path):
+        # If it's already in the active queue or processed, skip it
+        if os.path.exists(stage_2_path) or os.path.exists(stage_3_path) or os.path.exists(stage_4_path) or os.path.exists(archive_path):
             continue
             
-        # Copy to Stage 1 (Archival backup) and Stage 2 (Active Queue)
-        shutil.copy2(file_path, stage_1_path)
+        # Copy to Stage 2 (Active Queue)
         shutil.copy2(file_path, stage_2_path)
         staged_count += 1
         print_log(f"Staged {filename} for processing.")

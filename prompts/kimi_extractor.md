@@ -29,4 +29,4 @@ CRITICAL RULES:
 2. The `insight_text` should be concise but retain the core meaning. Do not lose critical context.
 3. If an input file has NO high-density insights (score >= 7), output an empty JSON array: `[]`.
 4. Your response must only be the JSON output, or executing the file writes. Do not include markdown code blocks around the JSON if writing directly to the file.
-5. Once you have successfully written the JSON file to `queue/03_extracted_insights`, you MUST delete or move the original markdown file from `queue/02_to_be_chunked` to the `queue/archive` directory to mark it as processed.
+5. Once you have successfully written the JSON file to `queue/03_extracted_insights`, you MUST delete the original markdown file from `queue/02_to_be_chunked` to mark it as processed.
