@@ -1,4 +1,6 @@
 @echo off
+cd /d "%~dp0"
+
 echo =========================================
 echo Starting Second Brain KMS Pipeline...
 echo %date% %time%
@@ -42,7 +44,7 @@ if %errorlevel% neq 0 (
     exit /b %errorlevel%
 )
 
-ech [6/6] Running Stage 5: Send Daily Recap Email...
+echo [6/6] Running Stage 5: Send Daily Recap Email...
 %VENV_PYTHON% %SCRIPTS_DIR%\05_send_daily_recap.py
 if %errorlevel% neq 0 (
     echo Warning: Daily recap email failed (non-fatal error, continuing)

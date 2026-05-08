@@ -15,3 +15,7 @@ queue/archive/*
 
 # Keep .gitkeep files if we add them
 !queue/*/.gitkeep
+
+.env.local
+node_modules/
+convex/_generated/

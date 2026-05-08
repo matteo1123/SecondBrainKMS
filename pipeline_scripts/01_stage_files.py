@@ -38,9 +38,10 @@ def stage_raw_transcripts():
         stage_3_path = os.path.join(r"C:\Users\matth\OneDrive\Documents\coding projects\SecondBrainKMS\queue\03_extracted_insights", json_filename)
         stage_4_path = os.path.join(r"C:\Users\matth\OneDrive\Documents\coding projects\SecondBrainKMS\queue\04_ready_to_embed", json_filename)
         archive_path = os.path.join(r"C:\Users\matth\OneDrive\Documents\coding projects\SecondBrainKMS\queue\archive", json_filename)
+        emailed_path = os.path.join(r"C:\Users\matth\OneDrive\Documents\coding projects\SecondBrainKMS\queue\archive\emailed", json_filename)
         
         # If it's already in the active queue or processed, skip it
-        if os.path.exists(stage_2_path) or os.path.exists(stage_3_path) or os.path.exists(stage_4_path) or os.path.exists(archive_path):
+        if os.path.exists(stage_2_path) or os.path.exists(stage_3_path) or os.path.exists(stage_4_path) or os.path.exists(archive_path) or os.path.exists(emailed_path):
             continue
             
         # Copy to Stage 2 (Active Queue)

@@ -1,0 +1,24 @@
+{
+  "name": "secondbrainkms",
+  "version": "1.0.0",
+  "description": "The Second Brain Knowledge Management System is an automated workflow that ingests, chunks, and extracts high-density insights from raw notes and transcripts using AI, then embeds and stores those insights in a Supabase pgvector database.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matteo1123/SecondBrainKMS.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/matteo1123/SecondBrainKMS/issues"
+  },
+  "homepage": "https://github.com/matteo1123/SecondBrainKMS#readme",
+  "dependencies": {
+    "convex": "^1.37.0"
+  }
+}

@@ -3,21 +3,21 @@ import glob
 import json
 import shutil
 from datetime import datetime
-from supabase import create_client, Client
+from convex import ConvexClient
 from sentence_transformers import SentenceTransformer
 from dotenv import load_dotenv
 
-# Load environment variables from .env file
+# Load environment variables from .env file and .env.local
 load_dotenv()
+load_dotenv(".env.local")
 
 # Configuration
 KMS_DIR = r"C:\Users\matth\OneDrive\Documents\coding projects\SecondBrainKMS"
 QUEUE_STAGE_4 = os.path.join(KMS_DIR, "queue", "04_ready_to_embed")
 ARCHIVE_DIR = os.path.join(KMS_DIR, "queue", "archive")
 
-# Supabase Configuration
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://your-project.supabase.co")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "your-anon-or-service-role-key")
+# Convex Configuration
+CONVEX_URL = os.environ.get("CONVEX_URL")
 
 def print_log(msg):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -33,15 +33,15 @@ def process_and_ingest():
         
     print_log(f"Found {len(json_files)} files ready to embed.")
     
-    if "your-project" in SUPABASE_URL:
-        print_log("⚠️ ERROR: SUPABASE_URL environment variable is not set. Cannot ingest.")
+    if not CONVEX_URL:
+        print_log("⚠️ ERROR: CONVEX_URL environment variable is not set. Cannot ingest.")
         return
         
     try:
-        supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-        print_log("Connected to Supabase.")
+        convex = ConvexClient(CONVEX_URL)
+        print_log("Connected to Convex.")
     except Exception as e:
-        print_log(f"Failed to connect to Supabase: {e}")
+        print_log(f"Failed to connect to Convex: {e}")
         return
 
     print_log("Loading local embedding model: all-MiniLM-L6-v2 ...")
@@ -80,19 +80,14 @@ def process_and_ingest():
             }
             
             try:
-                # Insert source and get ID
-                source_res = supabase.table("sb_sources").insert(source_data).execute()
-                source_id = source_res.data[0]["id"]
-                
                 # 2. Embed and generate Insight records
                 records_to_insert = []
                 for insight in insights:
                     text = insight["insight_text"]
-                    # Generate vector embedding (returns a numpy array, convert to list for JSON/Supabase)
+                    # Generate vector embedding (returns a numpy array, convert to list for JSON/Convex)
                     vector = model.encode(text).tolist()
                     
                     insight_record = {
-                        "source_id": source_id,
                         "content": text,
                         "density_score": insight["density_score"],
                         "embedding": vector,
@@ -100,14 +95,17 @@ def process_and_ingest():
                     }
                     records_to_insert.append(insight_record)
                     
-                # 3. Insert Insights into Supabase
+                # 3. Insert Source and Insights into Convex
                 if records_to_insert:
-                    supabase.table("sb_insights").insert(records_to_insert).execute()
+                    convex.mutation("insights:ingest", {
+                        "source": source_data,
+                        "insights": records_to_insert
+                    })
                     
                 print_log(f"SUCCESS: Ingested {len(records_to_insert)} insights from {filename}.")
                 
             except Exception as e:
-                print_log(f"ERROR: Failed to ingest {filename} to Supabase: {e}")
+                print_log(f"ERROR: Failed to ingest {filename} to Convex: {e}")
                 continue
                 
         # 4. Cleanup: Move the processed JSON to archive

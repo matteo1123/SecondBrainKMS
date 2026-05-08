@@ -1,21 +1,21 @@
 import os
 import json
 from mcp.server.fastmcp import FastMCP
-from supabase import create_client, Client
+from convex import ConvexClient
 from sentence_transformers import SentenceTransformer
 from dotenv import load_dotenv
 
 # Load environment variables
 load_dotenv()
+load_dotenv(".env.local")
 
-SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+CONVEX_URL = os.environ.get("CONVEX_URL")
 
-if not SUPABASE_URL or not SUPABASE_KEY:
-    raise ValueError("Missing SUPABASE_URL or SUPABASE_KEY environment variables.")
+if not CONVEX_URL:
+    raise ValueError("Missing CONVEX_URL environment variable. Make sure .env.local is present.")
 
-# Initialize Supabase client
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+# Initialize Convex client
+convex = ConvexClient(CONVEX_URL)
 
 # Initialize the embedding model (only loaded once when the server starts)
 # This uses the exact same model we use for ingestion to ensure the vectors match
@@ -39,17 +39,14 @@ def search_second_brain(query: str, limit: int = 5) -> str:
         # Vectorize the search query
         query_vector = model.encode(query).tolist()
         
-        # Call the Supabase RPC function for pgvector similarity search
-        response = supabase.rpc(
-            "match_insights",
+        # Call the Convex Action for vector search
+        results = convex.action(
+            "insights:searchInsights",
             {
                 "query_embedding": query_vector,
-                "match_threshold": 0.3, # Adjust based on empirical testing
                 "match_count": limit
             }
-        ).execute()
-        
-        results = response.data
+        )
         
         if not results:
             return f"No relevant insights found in the Second Brain for '{query}'."
